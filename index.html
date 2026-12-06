@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RFC技術仕様書 テンプレートエディタ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="max-w-7xl mx-auto px-4 py-6">
+  <div class="flex items-center justify-between mb-5">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">RFC 技術仕様書 エディタ</h1>
+      <p class="text-sm text-gray-500 mt-0.5">MADR/Y-Statements形式でRFCを作成・管理します。</p>
+    </div>
+    <div class="flex gap-2">
+      <button id="new-rfc-btn" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors" aria-label="新しいRFCを作成">
+        + 新規RFC
+      </button>
+    </div>
+  </div>
+
+  <div class="flex gap-5 flex-col lg:flex-row">
+    <!-- RFC List -->
+    <div class="lg:w-56 shrink-0">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
+        <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">RFC一覧</h2>
+        <div id="rfc-list" class="space-y-1"></div>
+        <div id="rfc-list-empty" class="text-xs text-gray-400 py-2">RFCがありません</div>
+      </div>
+    </div>
+
+    <!-- Editor -->
+    <div class="flex-1 min-w-0">
+      <div id="editor-area" class="hidden">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-4">
+          <!-- Title & Status row -->
+          <div class="flex gap-3 mb-4 flex-wrap">
+            <div class="flex-1 min-w-48">
+              <label for="f-title" class="block text-xs font-medium text-gray-500 mb-1">タイトル</label>
+              <input id="f-title" type="text" placeholder="RFC-XXX: 技術決定のタイトル"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label="RFCタイトル">
+            </div>
+            <div class="w-36">
+              <label for="f-status" class="block text-xs font-medium text-gray-500 mb-1">ステータス</label>
+              <select id="f-status" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="RFCステータス">
+                <option value="Draft">Draft</option>
+                <option value="Review">Review</option>
+                <option value="Accepted">Accepted</option>
+                <option value="Deprecated">Deprecated</option>
+              </select>
+            </div>
+            <div class="w-36">
+              <label for="f-date" class="block text-xs font-medium text-gray-500 mb-1">日付</label>
+              <input id="f-date" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="RFC日付">
+            </div>
+            <div class="w-36">
+              <label for="f-author" class="block text-xs font-medium text-gray-500 mb-1">著者</label>
+              <input id="f-author" type="text" placeholder="山田 太郎"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label="著者名">
+            </div>
+          </div>
+
+          <!-- Sections grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="f-context" class="block text-xs font-medium text-gray-500 mb-1">コンテキスト・背景</label>
+              <textarea id="f-context" rows="4" placeholder="現在の状況、問題の背景、なぜこの決定が必要か..."
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                aria-label="コンテキスト・背景"></textarea>
+            </div>
+            <div>
+              <label for="f-motivation" class="block text-xs font-medium text-gray-500 mb-1">動機・課題</label>
+              <textarea id="f-motivation" rows="4" placeholder="解決すべき課題、なぜ変更が必要か..."
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                aria-label="動機・課題"></textarea>
+            </div>
+            <div>
+              <label for="f-proposal" class="block text-xs font-medium text-gray-500 mb-1">提案・決定内容</label>
+              <textarea id="f-proposal" rows="4" placeholder="採用する解決策、決定内容の詳細..."
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                aria-label="提案・決定内容"></textarea>
+            </div>
+            <div>
+              <label for="f-alternatives" class="block text-xs font-medium text-gray-500 mb-1">代替案</label>
+              <textarea id="f-alternatives" rows="4" placeholder="検討した他の選択肢とその却下理由..."
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                aria-label="代替案"></textarea>
+            </div>
+            <div>
+              <label for="f-tradeoffs" class="block text-xs font-medium text-gray-500 mb-1">トレードオフ・影響</label>
+              <textarea id="f-tradeoffs" rows="3" placeholder="メリット/デメリット、既存システムへの影響..."
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                aria-label="トレードオフ・影響"></textarea>
+            </div>
+            <div>
+              <label for="f-implementation" class="block text-xs font-medium text-gray-500 mb-1">実装計画</label>
+              <textarea id="f-implementation" rows="3" placeholder="実装ステップ、スケジュール、担当者..."
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                aria-label="実装計画"></textarea>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="flex gap-2 mt-4 flex-wrap">
+            <button id="save-btn" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors" aria-label="RFC保存">
+              保存
+            </button>
+            <button id="export-btn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors" aria-label="Markdownをクリップボードへコピー">
+              Markdownコピー
+            </button>
+            <button id="delete-btn" class="bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium px-4 py-2 rounded-lg transition-colors ml-auto" aria-label="RFCを削除">
+              削除
+            </button>
+          </div>
+        </div>
+
+        <!-- Markdown Preview -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+          <h2 class="text-sm font-semibold text-gray-700 mb-3">Markdownプレビュー</h2>
+          <pre id="md-preview" class="text-xs font-mono text-gray-700 whitespace-pre-wrap bg-gray-50 rounded-lg p-4 border border-gray-200 max-h-80 overflow-y-auto"></pre>
+        </div>
+      </div>
+
+      <div id="editor-empty" class="text-center py-16 text-gray-400 text-sm">
+        左のRFC一覧から選択するか「+ 新規RFC」ボタンで作成してください。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const STATUS_COLORS = {
+  Draft: { bg: 'bg-gray-100', text: 'text-gray-700', border: 'border-gray-300' },
+  Review: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300' },
+  Accepted: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
+  Deprecated: { bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-300' },
+};
+
+let currentId = null;
+
+function loadRFCs() {
+  try { return JSON.parse(localStorage.getItem('rfc_list') || '[]'); }
+  catch { return []; }
+}
+
+function saveRFCs(list) {
+  localStorage.setItem('rfc_list', JSON.stringify(list));
+}
+
+function generateId() {
+  return 'rfc_' + Date.now();
+}
+
+function buildMarkdown(rfc) {
+  const statusLine = `ステータス: ${rfc.status}`;
+  const dateLine = rfc.date ? `日付: ${rfc.date}` : '';
+  const authorLine = rfc.author ? `著者: ${rfc.author}` : '';
+
+  let md = `# ${rfc.title || '(無題)'}
+
+${statusLine}${dateLine ? '\n' + dateLine : ''}${authorLine ? '\n' + authorLine : ''}
+
+---
+
+## コンテキスト・背景
+
+${rfc.context || '(未記入)'}
+
+## 動機・課題
+
+${rfc.motivation || '(未記入)'}
+
+## 提案・決定内容
+
+${rfc.proposal || '(未記入)'}
+
+## 代替案
+
+${rfc.alternatives || '(未記入)'}
+
+## トレードオフ・影響
+
+${rfc.tradeoffs || '(未記入)'}
+
+## 実装計画
+
+${rfc.implementation || '(未記入)'}
+`;
+  return md;
+}
+
+function getFormData() {
+  return {
+    id: currentId,
+    title: document.getElementById('f-title').value,
+    status: document.getElementById('f-status').value,
+    date: document.getElementById('f-date').value,
+    author: document.getElementById('f-author').value,
+    context: document.getElementById('f-context').value,
+    motivation: document.getElementById('f-motivation').value,
+    proposal: document.getElementById('f-proposal').value,
+    alternatives: document.getElementById('f-alternatives').value,
+    tradeoffs: document.getElementById('f-tradeoffs').value,
+    implementation: document.getElementById('f-implementation').value,
+  };
+}
+
+function setFormData(rfc) {
+  document.getElementById('f-title').value = rfc.title || '';
+  document.getElementById('f-status').value = rfc.status || 'Draft';
+  document.getElementById('f-date').value = rfc.date || '';
+  document.getElementById('f-author').value = rfc.author || '';
+  document.getElementById('f-context').value = rfc.context || '';
+  document.getElementById('f-motivation').value = rfc.motivation || '';
+  document.getElementById('f-proposal').value = rfc.proposal || '';
+  document.getElementById('f-alternatives').value = rfc.alternatives || '';
+  document.getElementById('f-tradeoffs').value = rfc.tradeoffs || '';
+  document.getElementById('f-implementation').value = rfc.implementation || '';
+}
+
+function updatePreview() {
+  const rfc = getFormData();
+  document.getElementById('md-preview').textContent = buildMarkdown(rfc);
+}
+
+function renderList() {
+  const rfcs = loadRFCs();
+  const listEl = document.getElementById('rfc-list');
+  const emptyEl = document.getElementById('rfc-list-empty');
+
+  if (rfcs.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+
+  let html = '';
+  for (const rfc of rfcs) {
+    const c = STATUS_COLORS[rfc.status] || STATUS_COLORS.Draft;
+    const isActive = rfc.id === currentId;
+    html += `<button class="w-full text-left px-2 py-2 rounded-lg text-xs transition-colors ${isActive ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-50'}" data-id="${escapeHtml(rfc.id)}">
+      <div class="font-medium text-gray-800 truncate mb-1">${escapeHtml(rfc.title || '(無題)')}</div>
+      <span class="inline-block px-1.5 py-0.5 rounded text-xs ${c.bg} ${c.text}">${escapeHtml(rfc.status)}</span>
+      ${rfc.date ? `<span class="text-gray-400 ml-1">${escapeHtml(rfc.date)}</span>` : ''}
+    </button>`;
+  }
+  listEl.innerHTML = html;
+
+  listEl.querySelectorAll('[data-id]').forEach(btn => {
+    btn.addEventListener('click', () => loadRFC(btn.dataset.id));
+  });
+}
+
+function loadRFC(id) {
+  const rfcs = loadRFCs();
+  const rfc = rfcs.find(r => r.id === id);
+  if (!rfc) return;
+  currentId = id;
+  setFormData(rfc);
+  updatePreview();
+  document.getElementById('editor-area').classList.remove('hidden');
+  document.getElementById('editor-empty').classList.add('hidden');
+  renderList();
+}
+
+function newRFC() {
+  const id = generateId();
+  const rfc = {
+    id,
+    title: '',
+    status: 'Draft',
+    date: new Date().toISOString().slice(0, 10),
+    author: '',
+    context: '',
+    motivation: '',
+    proposal: '',
+    alternatives: '',
+    tradeoffs: '',
+    implementation: '',
+  };
+  const rfcs = loadRFCs();
+  if (rfcs.length >= 10) {
+    alert('最大10件までRFCを保存できます。古いRFCを削除してから新規作成してください。');
+    return;
+  }
+  rfcs.push(rfc);
+  saveRFCs(rfcs);
+  currentId = id;
+  setFormData(rfc);
+  updatePreview();
+  document.getElementById('editor-area').classList.remove('hidden');
+  document.getElementById('editor-empty').classList.add('hidden');
+  renderList();
+  document.getElementById('f-title').focus();
+}
+
+function saveRFC() {
+  if (!currentId) return;
+  const rfcs = loadRFCs();
+  const idx = rfcs.findIndex(r => r.id === currentId);
+  const data = getFormData();
+  if (idx >= 0) {
+    rfcs[idx] = { ...rfcs[idx], ...data };
+  }
+  saveRFCs(rfcs);
+  renderList();
+  updatePreview();
+
+  // Visual feedback
+  const btn = document.getElementById('save-btn');
+  const orig = btn.textContent;
+  btn.textContent = '✓ 保存しました';
+  btn.classList.add('bg-green-600');
+  btn.classList.remove('bg-blue-600');
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.classList.remove('bg-green-600');
+    btn.classList.add('bg-blue-600');
+  }, 1500);
+}
+
+function deleteRFC() {
+  if (!currentId) return;
+  if (!confirm('このRFCを削除しますか？')) return;
+  let rfcs = loadRFCs();
+  rfcs = rfcs.filter(r => r.id !== currentId);
+  saveRFCs(rfcs);
+  currentId = null;
+  document.getElementById('editor-area').classList.add('hidden');
+  document.getElementById('editor-empty').classList.remove('hidden');
+  renderList();
+}
+
+async function exportMarkdown() {
+  const rfc = getFormData();
+  const md = buildMarkdown(rfc);
+  try {
+    await navigator.clipboard.writeText(md);
+    const btn = document.getElementById('export-btn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ コピーしました';
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  } catch {
+    alert('クリップボードへのコピーに失敗しました。ブラウザの設定を確認してください。');
+  }
+}
+
+// Auto-preview on input
+['f-title','f-status','f-date','f-author','f-context','f-motivation','f-proposal','f-alternatives','f-tradeoffs','f-implementation'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updatePreview);
+});
+
+document.getElementById('new-rfc-btn').addEventListener('click', newRFC);
+document.getElementById('save-btn').addEventListener('click', saveRFC);
+document.getElementById('export-btn').addEventListener('click', exportMarkdown);
+document.getElementById('delete-btn').addEventListener('click', deleteRFC);
+
+// Ctrl+S shortcut
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    saveRFC();
+  }
+});
+
+// Init
+renderList();
+// Load first RFC if exists
+const initList = loadRFCs();
+if (initList.length > 0) {
+  loadRFC(initList[0].id);
+}
+</script>
+</body>
+</html>
